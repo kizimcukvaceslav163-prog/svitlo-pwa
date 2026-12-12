@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f3f3f3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="referrer" content="no-referrer">
+<title>Світло</title>
+<link rel="icon" href="./icons/192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/180.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="stylesheet" href="./styles.css">
+<script type="module" src="./app.js"></script>
+</head>
+<body><main>
+<header><div class="brand"><img src="./icons/180.png" alt="" width="44" height="44"><div><h1 data-t="App"></h1><div id="location"></div></div></div>
+<button class="round" id="settingsButton" data-label="Settings" aria-controls="settings" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h5m5 0h6M4 17h9m5 0h2"/><circle cx="11.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg></button></header>
+<section id="settings" hidden><div class="head"><h2><button id="unlock" data-t="Settings"></button></h2><button id="done" data-t="Done"></button></div>
+<label for="query" data-t="SearchRegion"></label><input id="query" type="search" autocomplete="off">
+<label for="region" data-t="Region"></label><select id="region"></select><p id="empty" data-t="SearchEmpty" hidden></p>
+<div id="groupRow"><label for="group" data-t="Group"></label><select id="group"></select></div>
+<label for="theme" data-t="Theme"></label><select id="theme"></select>
+<label for="language" data-t="Language"></label><select id="language"></select></section>
+<div id="dashboard">
+<section class="hero"><div class="head"><h2 data-t="Now"></h2><span id="wallTime"></span></div>
+<div class="current"><span id="bolt" aria-hidden="true">ϟ</span><strong id="status"></strong></div>
+<p id="next"></p><span id="timer"></span><small id="cached"></small></section>
+<section><div class="head"><h2 data-t="Scale"></h2><button id="refresh" class="round" data-label="Refresh"><svg viewBox="0 0 24 24"><path d="M19 10a7 7 0 1 0 0 5M19 4v6h-6"/></svg></button></div>
+<p id="date"></p><div id="scale" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="47" data-label="Scale"><div id="cells" aria-hidden="true"></div><i id="marker"></i></div>
+<div class="axis" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div><p id="selection" aria-live="polite"></p>
+<div class="segments"><button id="today" data-t="Today"></button><button id="tomorrow" data-t="Tomorrow"></button></div></section>
+<section><h2 data-t="Intervals"></h2><div id="intervals"></div></section>
+<section id="noticeCard" hidden><button id="disclose" aria-expanded="false" aria-controls="noticeBody"><span data-t="Notice"></span><span aria-hidden="true" id="chevron">⌄</span></button><div id="noticeBody" hidden><p id="notice" lang="uk"></p><div class="pager" id="pager"><button id="prev" data-label="Prev">‹</button><span id="page"></span><button id="more" data-label="More">›</button></div></div></section>
+<footer><span data-t="KyivTime"></span><span id="published"></span></footer></div>
+<p id="disk" data-t="Disk" hidden></p>
+</main></body></html>
