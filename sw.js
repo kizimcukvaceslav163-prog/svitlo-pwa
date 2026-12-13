@@ -1,6 +1,6 @@
 const prefix='svitlo-shell:'+self.registration.scope+'|';
-const version=prefix+'1';
-const files=['./index.html','./styles.css','./app.js','./i18n.js','./sources.js','./manifest.webmanifest','./icons/180.png','./icons/192.png','./icons/512.png'];
+const version=prefix+'2';
+const files=['./index.html','./styles.css','./app.js','./themes.js','./i18n.js','./sources.js','./manifest.webmanifest','./icons/180.png','./icons/192.png','./icons/512.png',...['cat','dog','bear','mouse','penguin','fox','owl','jerboa'].flatMap(p=>['sleep','wake','happy','sad','cry'].map(s=>'./assets/pets/'+p+'/'+s+'.png'))];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(version).then(cache=>cache.addAll(files.map(path=>new Request(new URL(path,self.registration.scope),{cache:'reload'})))));
 });
