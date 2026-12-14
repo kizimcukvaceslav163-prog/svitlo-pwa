@@ -1,6 +1,5 @@
 import {words,translate} from './i18n.js';
 import {regions,parseFeed,kyiv,clock} from './sources.js';
-import {pets,petId,petName,petAsset,petPose,themeId,sceneMode,resolveTheme,applyTheme,themeCarousel} from './themes.js';
 
 const $=id=>document.getElementById(id);
 const namespace='svitlo:'+new URL('.',import.meta.url).pathname+':';
@@ -15,8 +14,7 @@ const languageKeys={en:'English',uk:'Ukrainian',ru:'Russian'};
 settings.unlocked=settings.unlocked===true;
 if(!['en','uk',...(settings.unlocked?['ru']:[])].includes(settings.lang))
   settings.lang=/^uk(?:-|$)/i.test(navigator.language)?'uk':'en';
-settings.scene=sceneMode(settings.scene || ({Light:'day',Dark:'night',Auto:'auto'})[settings.theme]);
-settings.theme=themeId(settings.theme);settings.pet=petId(settings.pet);
+if(!['Auto','Light','Dark'].includes(settings.theme)) settings.theme='Auto';
 if(!regions.some(r=>r.id===settings.region)) settings.region=regions[0].id;
 settings.groups=Object.assign(Object.create(null),settings.groups);
 const save=()=>write('settings',settings);
@@ -133,9 +131,7 @@ function renderSettings() {
   const groups=feed?.groups || [];
   $('groupRow').hidden=!groups.length;
   options($('group'),groups.map(g=>[g,g]),chooseGroup());
-  options($('scene'),[['auto',t('ThemeAuto')],['day',t('ThemeDay')],['night',t('ThemeNight')]],settings.scene);
-  options($('pet'),pets.map(p=>[p,t(petName(p))]),settings.pet);
-  themeCarousel($('themeCarousel'),settings.theme,resolveTheme('auto',settings.scene,isNight(new Date())),t,id=>{settings.theme=id;save();render();});
+  options($('theme'),['Auto','Light','Dark'].map(k=>[k,t(k)]),settings.theme);
   const langs=settings.unlocked?['en','uk','ru']:['en','uk'];
   options($('language'),langs.map(k=>[k,t(languageKeys[k])]),settings.lang);
 }
@@ -185,16 +181,13 @@ const bars=Array.from({length:48},()=>document.createElement('b'));
 $('cells').append(...bars);
 function render() {
   const time=new Date(), now=kyiv(time), group=chooseGroup();
-  applyTheme(resolveTheme(settings.theme,settings.scene,isNight(time)));
+  const dark=settings.theme==='Dark' || (settings.theme==='Auto' && (isNight(time)||media.matches));
+  document.documentElement.dataset.theme=dark?'dark':'light';
+  document.querySelector('meta[name="theme-color"]').content=dark?'#202020':'#f3f3f3';
   $('location').textContent=t(region().key)+(group?' · '+t('Group')+' '+group:'');
   renderSettings();
   const slots=date=>feed?.days.get(date)?.get(group) || emptySlots;
   const nextDate=dayAfter(now.date), event=current(slots(now.date),slots(nextDate),now.minutes);
-  const previousDate=new Date(now.date+'T12:00:00Z');previousDate.setUTCDate(previousDate.getUTCDate()-1);
-  const pose=petPose({state:event.state,emergency:error==='Regime'||!error&&emergency.test(notice),previous:slots(previousDate.toISOString().slice(0,10)),today:slots(now.date),tomorrow:slots(nextDate),minute:now.minutes});
-  const art=$('petArt');const asset=petAsset(settings.pet,pose);
-  if(asset&&art.getAttribute('src')!==asset)art.src=asset;
-  art.hidden=!asset;$('petCaption').textContent=pose?t('Pet'+pose[0].toUpperCase()+pose.slice(1),t(petName(settings.pet))):'';
   $('wallTime').textContent=clock(now.minutes);
   $('bolt').style.color=['#b6b6bc','#34c759','#ff3b30','#ff9f0a'][event.state];
   $('status').textContent=event.title;$('status').title=event.tip;
@@ -237,8 +230,7 @@ $('region').onchange=e=>{
   page=0;openNotice=false;selected=null;loadCache();refresh();
 };
 $('group').onchange=e=>{settings.groups[settings.region]=e.target.value;selected=null;save();render();};
-$('scene').onchange=e=>{settings.scene=sceneMode(e.target.value);save();render();};
-$('pet').onchange=e=>{settings.pet=petId(e.target.value);save();render();};
+$('theme').onchange=e=>{settings.theme=e.target.value;save();render();};
 $('language').onchange=e=>{settings.lang=e.target.value;save();labels();render();};
 $('refresh').onclick=refresh;
 for(const [key,value] of [['today',false],['tomorrow',true]]) $(key).onclick=()=>{tomorrow=value;selected=null;render();};
