@@ -37,7 +37,8 @@ function loadCache() {
 }
 function chooseGroup() {
   const groups=feed?.groups || [];
-  return groups.includes(settings.groups[settings.region])?settings.groups[settings.region]:groups[0] || '';
+  const saved=settings.groups[settings.region];
+  return typeof saved==='string' && saved ? saved : groups[0] || '';
 }
 function setNotice(value) {
   if(notice!==value) {page=0;openNotice=false;}
@@ -94,9 +95,9 @@ function isNight(now) {
   const noon=720-4*30.5234-eq,minute=now.getUTCHours()*60+now.getUTCMinutes()+now.getUTCSeconds()/60;
   return minute<noon-half || minute>=noon+half;
 }
-function current(a,b,minutes) {
+function current(a,b,minutes,groupUnavailable) {
   const position=Math.floor(minutes/30), all=a.concat(b);
-  const warning=error || (emergency.test(notice)?'Regime':'');
+  const warning=error || (emergency.test(notice)?'Regime':groupUnavailable?'GroupUnavailable':'');
   const state=warning?0:a[position];
   const title=t(warning || [(!feed && request)?'Loading':'NoCurrent','OnNow','OffNow','Possible'][state]);
   const event={state,title,tip:title,upcoming:'',timer:''};
@@ -130,7 +131,11 @@ function renderSettings() {
   $('region').disabled=!matches.length;$('empty').hidden=!!matches.length;
   const groups=feed?.groups || [];
   $('groupRow').hidden=!groups.length;
-  options($('group'),groups.map(g=>[g,g]),chooseGroup());
+  const group=chooseGroup(), missing=!!group && !groups.includes(group);
+  const groupItems=groups.map(g=>[g,g]);
+  if(missing) groupItems.unshift([group,t('SavedGroupUnavailable',group)]);
+  options($('group'),groupItems,group);
+  if(missing) $('group').options[0].disabled=true;
   options($('theme'),['Auto','Light','Dark'].map(k=>[k,t(k)]),settings.theme);
   const langs=settings.unlocked?['en','uk','ru']:['en','uk'];
   options($('language'),langs.map(k=>[k,t(languageKeys[k])]),settings.lang);
@@ -187,7 +192,8 @@ function render() {
   $('location').textContent=t(region().key)+(group?' · '+t('Group')+' '+group:'');
   renderSettings();
   const slots=date=>feed?.days.get(date)?.get(group) || emptySlots;
-  const nextDate=dayAfter(now.date), event=current(slots(now.date),slots(nextDate),now.minutes);
+  const groupUnavailable=!!group && !!feed && !feed.groups.includes(group);
+  const nextDate=dayAfter(now.date), event=current(slots(now.date),slots(nextDate),now.minutes,groupUnavailable);
   $('wallTime').textContent=clock(now.minutes);
   $('bolt').style.color=['#b6b6bc','#34c759','#ff3b30','#ff9f0a'][event.state];
   $('status').textContent=event.title;$('status').title=event.tip;

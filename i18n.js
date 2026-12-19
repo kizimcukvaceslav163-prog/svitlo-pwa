@@ -289,6 +289,8 @@ export const words = {
     "Завантаження графіка…",
     "Загрузка графика…"
   ],
+  "GroupUnavailable": ["No schedule for your saved group", "Немає графіка для збереженої групи", "Нет графика для сохранённой группы"],
+  "SavedGroupUnavailable": ["{0} · no schedule", "{0} · немає графіка", "{0} · нет графика"],
   "NoCurrent": [
     "No data for this time",
     "Немає даних на цей час",
